@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>普吉岛6天5晚旅游手册</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;background:#f5f5f0;color:#2c2c2a;line-height:1.6}
+.container{max-width:820px;margin:0 auto;padding:20px 16px}
+
+/* Header */
+.hero{background:linear-gradient(135deg,#185FA5 0%,#1D9E75 100%);color:#fff;border-radius:16px;padding:40px 32px;margin-bottom:24px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-30px;bottom:-30px;width:200px;height:200px;background:rgba(255,255,255,.06);border-radius:50%}
+.hero h1{font-size:28px;font-weight:600;margin-bottom:8px}
+.hero .sub{font-size:15px;opacity:.85;margin-bottom:16px}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px}
+.hero .tag{background:rgba(255,255,255,.18);padding:4px 12px;border-radius:20px;font-size:12px}
+
+/* Summary cards */
+.sum-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.sum-c{background:#fff;border-radius:12px;padding:14px 16px;text-align:center}
+.sum-c .lb{font-size:12px;color:#888;margin-bottom:4px}
+.sum-c .vl{font-size:20px;font-weight:600;color:#185FA5}
+
+/* Map */
+.map-section{margin-bottom:24px}
+.map-section h2{font-size:18px;font-weight:600;margin-bottom:12px;padding-left:4px}
+#map{height:420px;border-radius:12px;border:1px solid #e0e0e0;z-index:1}
+.map-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;padding:0 4px}
+.map-legend span{display:flex;align-items:center;gap:5px;font-size:12px;color:#666}
+.map-legend .dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+
+/* Day blocks */
+.day{background:#fff;border-radius:14px;margin-bottom:20px;overflow:hidden}
+.day-header{padding:16px 20px;display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none}
+.day-header:hover{background:#fafafa}
+.day-badge{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;flex-shrink:0}
+.badge-blue{background:#378ADD}
+.badge-green{background:#1D9E75}
+.badge-orange{background:#D85A30}
+.badge-purple{background:#534AB7}
+.day-header .info{flex:1}
+.day-header .title{font-size:16px;font-weight:600}
+.day-header .date{font-size:13px;color:#888;margin-top:2px}
+.day-header .arrow{font-size:18px;color:#bbb;transition:transform .2s}
+.day-header .arrow.open{transform:rotate(180deg)}
+.day-body{padding:0 20px 20px;display:none}
+.day-body.open{display:block}
+
+/* Timeline items */
+.tl-item{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid #f0f0f0}
+.tl-item:last-child{border-bottom:none}
+.tl-time{font-size:12px;color:#185FA5;font-weight:600;min-width:70px;flex-shrink:0;padding-top:2px}
+.tl-content{flex:1}
+.tl-name{font-size:14px;font-weight:600;margin-bottom:3px}
+.tl-desc{font-size:13px;color:#666;line-height:1.5}
+.tl-price{font-size:12px;color:#999;margin-top:4px}
+.tl-tip{font-size:12px;color:#D85A30;margin-top:4px;font-weight:500}
+.tl-tag{display:inline-block;font-size:10px;color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px;vertical-align:middle}
+.tag-adj{background:#534AB7}
+.tag-new{background:#D85A30}
+
+/* Day note */
+.day-note{background:#f8f8f5;border-radius:10px;padding:12px 16px;margin-top:12px;font-size:12px;color:#888;line-height:1.6}
+
+/* Info sections */
+.info-section{background:#fff;border-radius:14px;padding:24px;margin-bottom:20px}
+.info-section h2{font-size:18px;font-weight:600;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid #f0f0f0}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.info-card{background:#f8f8f5;border-radius:10px;padding:14px 16px}
+.info-card h3{font-size:14px;font-weight:600;margin-bottom:6px}
+.info-card p{font-size:13px;color:#666;line-height:1.5}
+.info-card .highlight{color:#D85A30;font-weight:500}
+
+/* Booking priority */
+.booking-list{list-style:none;counter-reset:booking}
+.booking-list li{counter-increment:booking;padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:14px;display:flex;gap:12px}
+.booking-list li:last-child{border-bottom:none}
+.booking-list li::before{content:counter(booking);width:24px;height:24px;background:#185FA5;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.booking-list .bk-name{font-weight:600}
+.booking-list .bk-note{color:#888;font-size:12px;margin-top:2px}
+
+/* Packing */
+.pack-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.pack-cat{background:#f8f8f5;border-radius:10px;padding:14px 16px}
+.pack-cat h3{font-size:13px;font-weight:600;margin-bottom:8px;color:#185FA5}
+.pack-cat ul{list-style:none;font-size:13px;color:#555}
+.pack-cat ul li{padding:3px 0}
+.pack-cat ul li::before{content:'- ';color:#bbb}
+
+/* Footer */
+.footer{text-align:center;padding:20px 0;font-size:12px;color:#bbb}
+
+/* Responsive */
+@media(max-width:600px){
+  .container{padding:12px}
+  .hero{padding:28px 20px}
+  .hero h1{font-size:22px}
+  #map{height:320px}
+  .sum-row{grid-template-columns:repeat(2,1fr)}
+  .info-grid{grid-template-columns:1fr}
+}
+
+/* Custom leaflet popup */
+.custom-popup .leaflet-popup-content-wrapper{border-radius:10px;padding:4px;box-shadow:0 2px 12px rgba(0,0,0,.3)}
+.custom-popup .leaflet-popup-content{margin:10px 14px;font-size:13px;line-height:1.5}
+.custom-popup .leaflet-popup-content b{display:block;font-size:14px;margin-bottom:4px}
+.custom-popup .leaflet-popup-content .pop-day{color:#185FA5;font-size:12px;font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- Hero -->
+<div class="hero">
+<h1>普吉岛 6天5晚 旅游手册</h1>
+<p class="sub">2026.5.29(五) - 6.3(三) | Cape Panwa Hotel Phuket</p>
+<div class="tags">
+<span class="tag">9大项目</span>
+<span class="tag">2次SPA</span>
+<span class="tag">先猛后松</span>
+<span class="tag">皮皮岛浮潜</span>
+<span class="tag">丛林飞跃+ATV</span>
+<span class="tag">实弹射击</span>
+<span class="tag">晚霞骑马</span>
+<span class="tag">神仙半岛日落</span>
+</div>
+</div>
+
+<!-- Summary -->
+<div class="sum-row">
+<div class="sum-c"><div class="lb">总天数</div><div class="vl">6天5晚</div></div>
+<div class="sum-c"><div class="lb">游玩项目</div><div class="vl">9 + 2SPA</div></div>
+<div class="sum-c"><div class="lb">自由活动预算</div><div class="vl" style="font-size:16px">¥2200-4500</div></div>
+<div class="sum-c"><div class="lb">酒店</div><div class="vl" style="font-size:14px">Cape Panwa</div></div>
+</div>
+
+<!-- Map -->
+<div class="map-section">
+<h2>行程地图</h2>
+<div id="map"></div>
+<div class="map-legend">
+<span><span class="dot" style="background:#e74c3c"></span>酒店</span>
+<span><span class="dot" style="background:#444"></span>机场</span>
+<span><span class="dot" style="background:#e67e22"></span>D3 冲浪+骑马</span>
+<span><span class="dot" style="background:#27ae60"></span>D4 飞跃+射击</span>
+<span><span class="dot" style="background:#9b59b6"></span>D5 泰拳+日落</span>
+</div>
+</div>
+
+<!-- Day 1 -->
+<div class="day">
+<div class="day-header" onclick="toggleDay(this)">
+<div class="day-badge badge-blue">D1</div>
+<div class="info">
+<div class="title">抵达普吉 · 入住休整</div>
+<div class="date">5/29 周五</div>
+</div>
+<div class="arrow">&#9660;</div>
+</div>
+<div class="day-body">
+<div class="tl-item">
+<div class="tl-time">09:50</div>
+<div class="tl-content">
+<div class="tl-name">CA413 成都天府 → 普吉岛</div>
+<div class="tl-desc">飞行约4小时，12:50抵达普吉国际机场</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">13:00-14:00</div>
+<div class="tl-content">
+<div class="tl-name">接机 → Cape Panwa Hotel</div>
+<div class="tl-desc">机场到酒店约40分钟车程，国际五星，自带私人海湾</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">14:00-17:00</div>
+<div class="tl-content">
+<div class="tl-name">入住 + 酒店私人海湾探索</div>
+<div class="tl-desc">泳池泡泡、海边走走，适应气候和时差</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">17:30-19:00</div>
+<div class="tl-content">
+<div class="tl-name">酒店海景晚餐</div>
+<div class="tl-desc">Panwa House 或酒店餐厅，看着安达曼海吃第一顿</div>
+</div>
+</div>
+<div class="day-note">到达日轻松休整，养精蓄锐为后面蓄力。别忘了涂防晒！</div>
+</div>
+</div>
+
+<!-- Day 2 -->
+<div class="day">
+<div class="day-header" onclick="toggleDay(this)">
+<div class="day-badge badge-blue">D2</div>
+<div class="info">
+<div class="title">皮皮岛出海一日游</div>
+<div class="date">5/30 周六 | 上午拍照 · 下午浮潜</div>
+</div>
+<div class="arrow">&#9660;</div>
+</div>
+<div class="day-body">
+<div class="tl-item">
+<div class="tl-time">08:00</div>
+<div class="tl-content">
+<div class="tl-name">酒店大厅集合 → 大巴送码头</div>
+<div class="tl-desc">39座大巴酒店接送码头（已含司机工资、小费），快艇包船出发</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">上午</div>
+<div class="tl-content">
+<div class="tl-name">皮皮岛 + 帝王岛（上岛）环游</div>
+<div class="tl-desc">快艇包船皮皮岛+帝王岛环游，含玛雅湾、翡翠湾、维京洞穴、猴子海滩等经典景点</div>
+<div class="tl-tip">上午光线最佳，拍照出片重点时段</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">中午</div>
+<div class="tl-content">
+<div class="tl-name">岛上简餐</div>
+<div class="tl-desc">含在行程费用中</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">下午</div>
+<div class="tl-content">
+<div class="tl-name">两次浮潜</div>
+<div class="tl-desc">珊瑚覆盖率高，热带鱼成群，运气好遇海龟！面镜呼吸管含在行程中</div>
+<div class="tl-tip">下午浮潜时间！海水能见度极高</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">傍晚</div>
+<div class="tl-content">
+<div class="tl-name">返程回酒店</div>
+<div class="tl-desc">大巴送回酒店</div>
+</div>
+</div>
+<div class="day-note">必带：防水手机袋、reef-safe防晒霜、晕船药备用。含1中文导游全程陪同。</div>
+</div>
+</div>
+
+<!-- Day 3 -->
+<div class="day">
+<div class="day-header" onclick="toggleDay(this)">
+<div class="day-badge badge-orange">D3</div>
+<div class="info">
+<div class="title">尾波冲浪 + 晚霞骑马 + 大坡夜市</div>
+<div class="date">5/31 周日 | 周日大坡夜市限定！</div>
+</div>
+<div class="arrow">&#9660;</div>
+</div>
+<div class="day-body">
+<div class="tl-item">
+<div class="tl-time">09:00-11:00</div>
+<div class="tl-content">
+<div class="tl-name">尾波冲浪 Wakesurf</div>
+<div class="tl-desc">上午海面风浪最小、光线好拍照，是冲浪最佳时段。船上拉起后脱绳冲浪，新手有教练带，每组约30-45分钟。Google搜 Wakesurf Bros 或 Lighthouse Royal Villa</div>
+<div class="tl-price">约 ¥300-500/人 | Ko Kaeo区，酒店出发约20分钟，无接送需自行前往</div>
+<div class="tl-tip">上午海面最平静，冲完回酒店休息化妆</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">11:30-15:30</div>
+<div class="tl-content">
+<div class="tl-name">回酒店午餐 + 休息 + 化妆</div>
+<div class="tl-desc">酒店餐厅午餐，午休养精蓄锐，化个美美的妆准备出门拍晚霞大片</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">16:30-17:30</div>
+<div class="tl-content">
+<div class="tl-name">Laguna Beach Horse Riding · 晚霞黄金时段</div>
+<div class="tl-desc">拉古娜海滩骑马+喂马，全程约1h。16:30出发正好赶上日落前金色光线，骑马结束时晚霞满天，海边逆光马背剪影绝美出片</div>
+<div class="tl-price">约 ¥200-400/人 | 拉古娜海滩，无接送需自行前往</div>
+<div class="tl-tip">全程最佳出片时刻！夕阳+海滩+骑马剪影</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">18:00-20:30</div>
+<div class="tl-content">
+<div class="tl-name">周日大坡夜市</div>
+<div class="tl-desc">5/31正好是周日！普吉老镇限定夜市，本地美食+手工艺品+街头表演，一周仅此一天</div>
+<div class="tl-tip">周日限定！骑马结束直奔夜市刚好赶上</div>
+</div>
+</div>
+<div class="day-note">节奏：上午冲浪 → 回酒店午饭+休息化妆 → 傍晚美美出门骑马拍晚霞 → 大坡夜市（周日限定）。全天以酒店为大本营，不赶路。</div>
+</div>
+</div>
+
+<!-- Day 4 -->
+<div class="day">
+<div class="day-header" onclick="toggleDay(this)">
+<div class="day-badge badge-green">D4</div>
+<div class="info">
+<div class="title">肾上腺素满载日</div>
+<div class="date">6/1 周一 | 飞跃 + 射击 + 晚餐SPA</div>
+</div>
+<div class="arrow">&#9660;</div>
+</div>
+<div class="day-body">
+<div class="tl-item">
+<div class="tl-time">上午</div>
+<div class="tl-content">
+<div class="tl-name">酒店休息 + 私人海湾</div>
+<div class="tl-desc">睡个懒觉，泳池海边泡泡，吃个早午餐，养精蓄锐准备下午肾上腺素</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">12:30</div>
+<div class="tl-content">
+<div class="tl-name">接送 → Hanuman World</div>
+<div class="tl-desc">酒店到Hanuman World约25分钟车程，有接送</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">13:00-15:00</div>
+<div class="tl-content">
+<div class="tl-name">Hanuman World 丛林飞跃</div>
+<div class="tl-desc">13:00场次，丛林高空滑索+ATV越野套餐，全程中文工作人员陪同+主动帮拍照录像。场地还有大象可以喂食拍照（100泰铢）</div>
+<div class="tl-price">套餐约 ¥500-800/人</div>
+<div class="tl-tip">穿长裤+喷驱蚊水，蚊子多！下午1点丛林有树荫不晒</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">15:00-15:30</div>
+<div class="tl-content">
+<div class="tl-name">接送 → Phuket Shooting Range</div>
+<div class="tl-desc">Hanuman World到射击场有接送，约15分钟车程</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">15:30-16:30</div>
+<div class="tl-content">
+<div class="tl-name">Phuket Shooting Range 实弹射击</div>
+<div class="tl-desc">82 Patak Rd, Rawai。场地大，前排枪后坐力小新手友好，教练超亲切，玩完还会指导拍打卡照。营业时间：10:00-18:00</div>
+<div class="tl-price">含在套餐内</div>
+<div class="tl-tip">Hanuman World出来直接送到射击场</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">17:00起</div>
+<div class="tl-content">
+<div class="tl-name">射击后两条路线可选：</div>
+<div class="tl-desc"><b>路线A：卡伦海滩（近/chill）</b><br>射击场到卡伦仅10分钟。Tann Terrace海景露台晚餐 → Oasis Spa Karon 泰式按摩2h → 回酒店（卡伦离酒店近）<br><br><b>路线B：芭东（远/热闹）</b><br>射击场到芭东约20分钟。逛芭东夜市吃海鲜 → Let's Relax芭东店SPA 2h（营业到22:00）→ 打车回酒店</div>
+<div class="tl-tip">想安静舒服选卡伦，想热闹逛吃选芭东</div>
+</div>
+</div>
+<div class="day-note">路线：酒店(25min接送)→ Hanuman World(15min接送)→ Phuket Shooting Range → 卡伦海滩(10min)或芭东(20min)。全程有接送不操心。</div>
+</div>
+</div>
+
+<!-- Day 5 -->
+<div class="day">
+<div class="day-header" onclick="toggleDay(this)">
+<div class="day-badge badge-purple">D5</div>
+<div class="info">
+<div class="title">泰拳 + SPA + 神仙半岛日落</div>
+<div class="date">6/2 周二 | 打拳→按摩→看日落，完美收官</div>
+</div>
+<div class="arrow">&#9660;</div>
+</div>
+<div class="day-body">
+<div class="tl-item">
+<div class="tl-time">08:00-09:00</div>
+<div class="tl-content">
+<div class="tl-name">酒店早餐</div>
+<div class="tl-desc">最后一天享受五星酒店早餐，补充能量准备打拳</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">09:30-11:00</div>
+<div class="tl-content">
+<div class="tl-name">泰拳体验课（1.5小时）</div>
+<div class="tl-desc">推荐「Tiger Muay Thai」或「Dragon Muay Thai」，游客友好型拳馆，入门课含基础拳法+踢法+靶练，全程有教练指导。上午精力最好，打完正好肌肉热透</div>
+<div class="tl-price">约 ¥150-300/人 | 甲途/查龙区</div>
+<div class="tl-tip">上午打拳精力充沛效果好，打完全身热透正好去按摩！</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">11:30-12:30</div>
+<div class="tl-content">
+<div class="tl-name">普吉老镇午餐 + 拍照</div>
+<div class="tl-desc">彩色中葡建筑+网红咖啡厅打卡，拳馆出来顺路</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">13:00-15:30</div>
+<div class="tl-content">
+<div class="tl-name">SPA 按摩躺平（2-2.5小时）</div>
+<div class="tl-desc">打完泰拳全身肌肉酸爽，立刻来一套深度按摩，推荐「Let's Relax」或「Phumontra」。泰式按摩+精油+热敷，把打拳的酸痛全部揉开</div>
+<div class="tl-price">约 ¥300-600/人（2-2.5h深度套餐）</div>
+<div class="tl-tip">打完拳去按摩是绝配！肌肉热透后按摩效果翻倍，酸爽到飞起</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">15:30-16:30</div>
+<div class="tl-content">
+<div class="tl-name">回酒店休息 + 化妆</div>
+<div class="tl-desc">按完摩回酒店，躺一会儿缓缓，美美去神仙半岛看日落</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">17:00-18:30</div>
+<div class="tl-content">
+<div class="tl-name">神仙半岛看日落</div>
+<div class="tl-desc">普吉岛看日落的天花板！悬崖灯塔+海景，太阳缓缓沉入安达曼海的一刻绝美。离酒店仅25分钟车程，日落约18:15-18:30</div>
+<div class="tl-tip">建议17:00出发，提前30分钟到占好位，旅行最后一个日落</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">19:00-20:30</div>
+<div class="tl-content">
+<div class="tl-name">查龙海鲜大排档 · 最后的晚餐</div>
+<div class="tl-desc">神仙半岛下山顺路到查龙区，吃顿地道泰式海鲜大餐，为旅行画上完美句号</div>
+</div>
+</div>
+<div class="day-note">打拳→按摩→看日落，这个组合太舒服了。上午打完拳肌肉热透，接着做SPA效果翻倍；按完摩浑身通透，傍晚去看日落心情极好。全天在酒店南侧活动，不跑远。</div>
+</div>
+</div>
+
+<!-- Day 6 -->
+<div class="day">
+<div class="day-header" onclick="toggleDay(this)">
+<div class="day-badge badge-blue">D6</div>
+<div class="info">
+<div class="title">返程</div>
+<div class="date">6/3 周三</div>
+</div>
+<div class="arrow">&#9660;</div>
+</div>
+<div class="day-body">
+<div class="tl-item">
+<div class="tl-time">上午</div>
+<div class="tl-content">
+<div class="tl-name">酒店早餐 + 退房</div>
+<div class="tl-desc">最后享受一次酒店早餐，11:00前退房</div>
+</div>
+</div>
+<div class="tl-item">
+<div class="tl-time">11:00</div>
+<div class="tl-content">
+<div class="tl-name">普吉送机</div>
+<div class="tl-desc">CA414 普吉 → 成都天府 14:00-19:10。提前2小时到机场，可在机场退税</div>
+</div>
+</div>
+<div class="day-note">上午还有时间可去机场附近 Central Floresta 商场最后扫货。退税在机场4楼办理。</div>
+</div>
+</div>
+
+<!-- Booking Priority -->
+<div class="info-section">
+<h2>预订优先级</h2>
+<ol class="booking-list">
+<li>
+<div>
+<div class="bk-name">Hanuman World 丛林飞跃+ATV（13:00场）</div>
+<div class="bk-note">非常热门，建议提前3天+预订，选13:00场次</div>
+</div>
+</li>
+<li>
+<div>
+<div class="bk-name">Phuket Shooting Range</div>
+<div class="bk-note">和Hanuman World套餐一起定，有接送</div>
+</div>
+</li>
+<li>
+<div>
+<div class="bk-name">尾波冲浪 Wakesurf（上午场）</div>
+<div class="bk-note">提前1-2天预约，注明上午场次</div>
+</div>
+</li>
+<li>
+<div>
+<div class="bk-name">Laguna Beach Horse Riding（16:30黄金时段）</div>
+<div class="bk-note">提前1-2天在携程/Klook订，注明要日落时段</div>
+</div>
+</li>
+<li>
+<div>
+<div class="bk-name">SPA Let's Relax / Phumontra</div>
+<div class="bk-note">提前1天电话或官网预约</div>
+</div>
+</li>
+<li>
+<div>
+<div class="bk-name">泰拳体验课</div>
+<div class="bk-note">当天walk-in也行，不用太担心</div>
+</div>
+</li>
+</ol>
+</div>
+
+<!-- Practical Tips -->
+<div class="info-section">
+<h2>实用Tips</h2>
+<div class="info-grid">
+<div class="info-card">
+<h3>签证 & 入境</h3>
+<p>2026年泰国对中国免签，护照有效期需6个月以上。备好往返机票+酒店订单备查。<span class="highlight">重点：建议随身携带2万泰铢现金（海关可能抽查）</span></p>
+</div>
+<div class="info-card">
+<h3>货币 & 支付</h3>
+<p>泰铢(THB)，1元约5泰铢。支付宝/微信在大商场可用，<span class="highlight">小店和夜市建议备现金</span></p>
+</div>
+<div class="info-card">
+<h3>交通</h3>
+<p>岛上无公共交通，<span class="highlight">建议包车或租摩托</span>。Grab(泰国打车软件)也可用，但偏远区域司机少</p>
+</div>
+<div class="info-card">
+<h3>天气</h3>
+<p>5月底旱季尾声，白天32-34°C，偶有短暂阵雨。<span class="highlight">SPF50+防晒必备</span>，每2小时补涂</p>
+</div>
+<div class="info-card">
+<h3>通讯</h3>
+<p>建议机场买AIS/DTAC电话卡（8天不限量约¥30），或出发前开通国际漫游/eSIM</p>
+</div>
+<div class="info-card">
+<h3>时差</h3>
+<p>泰国比中国慢1小时（UTC+7），<span class="highlight">到了普吉手机自动调</span></p>
+</div>
+</div>
+</div>
+
+<!-- Packing List -->
+<div class="info-section">
+<h2>行李清单</h2>
+<div class="pack-grid">
+<div class="pack-cat">
+<h3>防晒装备</h3>
+<ul>
+<li>SPF50+ 防晒霜（reef-safe）</li>
+<li>墨镜/遮阳帽</li>
+<li>晴雨伞</li>
+<li>防晒衣/薄外套</li>
+</ul>
+</div>
+<div class="pack-cat">
+<h3>水上用品</h3>
+<ul>
+<li>防水手机袋（必带！）</li>
+<li>速干毛巾</li>
+<li>泳衣 x 2</li>
+<li>人字拖/沙滩鞋</li>
+</ul>
+</div>
+<div class="pack-cat">
+<h3>药品</h3>
+<ul>
+<li>肠胃药/过敏药</li>
+<li>碘伏/创可贴/棉片</li>
+</ul>
+</div>
+<div class="pack-cat">
+<h3>飞行</h3>
+<ul>
+<li>面膜/面霜/唇膏</li>
+<li>耳塞/眼罩/颈枕</li>
+<li>湿巾/纸巾/手霜</li>
+<li>压力袜 x 2</li>
+</ul>
+</div>
+<div class="pack-cat">
+<h3>其他</h3>
+<ul>
+<li>护照 + 复印件</li>
+<li>充电宝</li>
+<li>转换插头（泰标/万能）</li>
+<li>现金（泰铢+少量人民币）</li>
+</ul>
+</div>
+</div>
+</div>
+
+<!-- Shopping -->
+<div class="info-section">
+<h2>落地购物</h2>
+<p style="font-size:13px;color:#888;margin-bottom:16px">芭东江西冷、BigC、711</p>
+<div style="font-size:13px;color:#555;line-height:2">
+<p><b>药品：</b>驱蚊液/青草膏/鼻通/虎标膏药贴</p>
+<p><b>包包：</b>REPLEAT/goodgoods/gentlewoman</p>
+<p><b>个护：</b>多芬护发油/Bio发膜/芦荟胶/碧柔防晒/喷雾</p>
+<p><b>伴手礼：</b>冰箱贴/BigC小象香皂/芒果干</p>
+<p><b>香薰：</b>panpuri机场店</p>
+</div>
+</div>
+
+<!-- Flight Info -->
+<div class="info-section">
+<h2>航班信息</h2>
+<div class="info-grid">
+<div class="info-card">
+<h3>去程 5/29</h3>
+<p><b>CA413</b> 成都天府 → 普吉岛<br>09:50 - 12:50（约4小时）</p>
+</div>
+<div class="info-card">
+<h3>回程 6/3</h3>
+<p><b>CA414</b> 普吉岛 → 成都天府<br>14:00 - 19:10（约4小时）</p>
+</div>
+</div>
+</div>
+
+<div class="footer">
+普吉岛 6天5晚 旅游手册 V3 | 2026.5.29 - 6.3
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+// Toggle day sections
+function toggleDay(header) {
+  var body = header.nextElementSibling;
+  var arrow = header.querySelector('.arrow');
+  body.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+// Auto-open all days
+document.querySelectorAll('.day-body').forEach(function(b){ b.classList.add('open'); });
+document.querySelectorAll('.arrow').forEach(function(a){ a.classList.add('open'); });
+
+// Map - use fitBounds to show all markers including Phi Phi
+var map = L.map('map',{scrollWheelZoom:false});
+
+// Satellite + labels layer from Esri for clear island coastlines
+var satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{
+  attribution:'Esri WorldImagery',
+  maxZoom:18
+});
+var labels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{
+  maxZoom:18,
+  pane:'overlayPane'
+});
+satellite.addTo(map);
+labels.addTo(map);
+
+function mkIcon(color){
+  return L.divIcon({
+    className:'',
+    html:'<div style="width:16px;height:16px;background:'+color+';border:3px solid #fff;border-radius:50%;box-shadow:0 1px 6px rgba(0,0,0,.5)"></div>',
+    iconSize:[16,16],iconAnchor:[8,8],popupAnchor:[0,-12]
+  });
+}
+function mkStar(color){
+  return L.divIcon({
+    className:'',
+    html:'<div style="width:22px;height:22px;background:'+color+';border:3.5px solid #fff;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.5)"></div>',
+    iconSize:[22,22],iconAnchor:[11,11],popupAnchor:[0,-14]
+  });
+}
+
+var pts = [
+  // Hotel
+  {lat:7.8075,lng:98.4092,color:'#e74c3c',star:true,name:'Cape Panwa Hotel',day:'住宿',desc:'国际五星 · 私人海湾 · 攀瓦角'},
+  // Airport
+  {lat:8.1132,lng:98.3169,color:'#444',star:true,name:'普吉国际机场 HKT',day:'D1/D6',desc:'CA413抵达 / CA414返程'},
+  // D3 - 冲浪 → 回酒店休息 → 骑马 → 大坡夜市
+  {lat:7.8800,lng:98.3800,color:'#e67e22',name:'Wakesurf Bros 尾波冲浪',day:'D3 上午',desc:'Ko Kaeo区，酒店出发约20min'},
+  {lat:8.0000,lng:98.3030,color:'#e67e22',name:'Laguna Beach 骑马',day:'D3 16:30',desc:'骑马+喂马 1h · 晚霞时段'},
+  {lat:7.8860,lng:98.3860,color:'#e67e22',name:'大坡夜市 Sunday Market',day:'D3 晚',desc:'周日限定！本地美食+手工艺'},
+  // D4 - 飞跃 → 射击 → 卡伦或芭东
+  {lat:7.8330,lng:98.3520,color:'#27ae60',name:'Hanuman World',day:'D4 13:00',desc:'丛林飞跃+ATV套餐 · 有接送'},
+  {lat:7.8220,lng:98.3326,color:'#27ae60',name:'Phuket Shooting Range',day:'D4 15:30',desc:'82 Patak Rd, Rawai · 有接送'},
+  {lat:7.8410,lng:98.2940,color:'#27ae60',name:'卡伦海滩 Karon',day:'D4 路线A',desc:'近/chill · Oasis Spa+海景晚餐'},
+  {lat:7.8905,lng:98.2960,color:'#27ae60',name:'芭东 Patong',day:'D4 路线B',desc:'远/热闹 · 夜市+Let\'s Relax SPA'},
+  // D5 - 泰拳 → SPA → 神仙半岛
+  {lat:7.8350,lng:98.3400,color:'#9b59b6',name:'泰拳体验课',day:'D5 上午',desc:'Tiger/Dragon Muay Thai'},
+  {lat:7.8300,lng:98.3600,color:'#9b59b6',name:'SPA按摩',day:'D5 下午',desc:'打完拳按摩效果翻倍'},
+  {lat:7.7591,lng:98.3037,color:'#9b59b6',name:'神仙半岛 Promthep Cape',day:'D5 傍晚',desc:'普吉看日落天花板'},
+];
+
+pts.forEach(function(p){
+  var icon = p.star ? mkStar(p.color) : mkIcon(p.color);
+  L.marker([p.lat,p.lng],{icon:icon}).addTo(map)
+    .bindPopup('<div class="custom-popup"><b>'+p.name+'</b><span class="pop-day">'+p.day+'</span><br>'+p.desc+'</div>',{className:'custom-popup'});
+});
+
+// D3 route (Hotel → Wakesurf Bros Ko Kaeo → back to Hotel → Laguna Horse → Sunday Market)
+var d3Route = [[7.8075,98.4092],[7.8800,98.3800],[7.8075,98.4092],[8.0000,98.3030],[7.8860,98.3860]];
+L.polyline(d3Route,{color:'#f39c12',weight:3,opacity:.85,dashArray:'8,10'}).addTo(map);
+
+// D4 route (Hotel → Hanuman World → Shooting Range, then fork to Karon or Patong)
+var d4Main = [[7.8075,98.4092],[7.8330,98.3520],[7.8220,98.3326]];
+L.polyline(d4Main,{color:'#2ecc71',weight:3,opacity:.85,dashArray:'8,10'}).addTo(map);
+// Fork A: Shooting → Karon
+var d4A = [[7.8220,98.3326],[7.8410,98.2940]];
+L.polyline(d4A,{color:'#2ecc71',weight:2.5,opacity:.6,dashArray:'4,8'}).addTo(map);
+// Fork B: Shooting → Patong
+var d4B = [[7.8220,98.3326],[7.8905,98.2960]];
+L.polyline(d4B,{color:'#2ecc71',weight:2.5,opacity:.6,dashArray:'4,8'}).addTo(map);
+
+// D5 route (Hotel → Muay Thai → SPA → Promthep Cape)
+var d5Route = [[7.8075,98.4092],[7.8350,98.3400],[7.8300,98.3600],[7.7591,98.3037]];
+L.polyline(d5Route,{color:'#a855f7',weight:3,opacity:.85,dashArray:'8,10'}).addTo(map);
+
+// Fit map to all markers with padding
+var allLatLngs = pts.map(function(p){ return [p.lat,p.lng]; });
+map.fitBounds(allLatLngs,{padding:[30,30]});
+</script>
+
+</body>
+</html>
